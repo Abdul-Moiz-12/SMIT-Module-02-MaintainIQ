@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MaintainIQ - Asset Maintenance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="./assets/css/style.css">
+
+    <!-- Head section mein ye lines add ya update kar do -->
+    <link rel="stylesheet" href="./assets/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body class="tail-container bg-zinc-950 text-zinc-200 min-h-screen">
+    <!-- Auth Screen -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center bg-zinc-950"></div>
+
+    <!-- Main Application -->
+    <div id="main-app" class="hidden flex h-screen overflow-hidden">
+        <!-- Sidebar and content will be injected by JS -->
+    </div>
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 bg-zinc-900 border-r border-zinc-800 flex flex-col">
+            <div class="p-6 border-b border-zinc-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center">
+                        <i class="fa-solid fa-qrcode text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="logo-font text-2xl font-semibold tracking-tight text-white">MaintainIQ</span>
+                    </div>
+                </div>
+                <p class="text-zinc-500 text-xs mt-1">Asset Intelligence</p>
+            </div>
+
+            <div class="p-4 flex flex-col gap-1">
+                <a onclick="navigateTo('dashboard')"
+                    class="nav-link active flex items-center gap-3 px-4 py-3 text-sm font-medium cursor-pointer"
+                    id="nav-dashboard">
+                    <i class="fa-solid fa-gauge w-5"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a onclick="navigateTo('assets')"
+                    class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium cursor-pointer"
+                    id="nav-assets">
+                    <i class="fa-solid fa-boxes-stacked w-5"></i>
+                    <span>Assets</span>
+                </a>
+                <a onclick="navigateTo('issues')"
+                    class="nav-link flex items-center gap-3 px-4 py-3 text-sm font-medium cursor-pointer"
+                    id="nav-issues">
+                    <i class="fa-solid fa-clipboard-list w-5"></i>
+                    <span>Issues</span>
+                </a>
+            </div>
+
+            <div class="mt-auto p-4 border-t border-zinc-800">
+                <div class="flex items-center gap-3 px-4 py-3">
+                    <div class="w-8 h-8 bg-zinc-700 rounded-full flex items-center justify-center">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div>
+                        <div class="text-sm font-medium">Demo User</div>
+                        <div class="text-xs text-emerald-400">Administrator</div>
+                    </div>
+                </div>
+                <button onclick="resetDemoData()"
+                    class="w-full mt-2 px-4 py-2 text-xs bg-zinc-800 hover:bg-zinc-700 rounded-lg flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-rotate"></i>
+                    <span>Reset Demo Data</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Top Bar -->
+            <header class="h-14 bg-zinc-900 border-b border-zinc-800 px-8 flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <h1 class="text-xl font-semibold" id="page-title">Dashboard</h1>
+                </div>
+
+                <div class="flex items-center gap-6">
+                    <div onclick="showNewAssetModal()"
+                        class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 px-5 py-2 rounded-xl text-sm font-medium cursor-pointer transition-colors">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>New Asset</span>
+                    </div>
+
+                    <div class="flex items-center gap-2 bg-zinc-800 px-4 py-2 rounded-2xl text-sm">
+                        <div class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+                        <span class="text-emerald-400 text-xs font-medium">Online</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="flex-1 overflow-auto p-8" id="main-content">
+                <!-- Dashboard Content -->
+                <div id="dashboard-content">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <!-- Stats -->
+                        <div class="bg-zinc-900 rounded-3xl p-6 card-hover">
+                            <div class="flex justify-between">
+                                <div>
+                                    <p class="text-zinc-400 text-sm">Total Assets</p>
+                                    <p class="text-4xl font-semibold mt-2" id="stat-assets">24</p>
+                                </div>
+                                <div class="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center">
+                                    <i class="fa-solid fa-boxes-stacked text-blue-400 text-3xl"></i>
+                                </div>
+                            </div>
+                            <div class="mt-6 text-emerald-400 text-xs flex items-center gap-1">
+                                <i class="fa-solid fa-arrow-trend-up"></i>
+                                <span>4 added this month</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-zinc-900 rounded-3xl p-6 card-hover">
+                            <div class="flex justify-between">
+                                <div>
+                                    <p class="text-zinc-400 text-sm">Open Issues</p>
+                                    <p class="text-4xl font-semibold mt-2 text-amber-400" id="stat-issues">7</p>
+                                </div>
+                                <div class="w-12 h-12 bg-amber-500/10 rounded-2xl flex items-center justify-center">
+                                    <i class="fa-solid fa-triangle-exclamation text-amber-400 text-3xl"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-zinc-900 rounded-3xl p-6 card-hover">
+                            <div class="flex justify-between">
+                                <div>
+                                    <p class="text-zinc-400 text-sm">Avg Resolution</p>
+                                    <p class="text-4xl font-semibold mt-2">2.4d</p>
+                                </div>
+                                <div class="w-12 h-12 bg-purple-500/10 rounded-2xl flex items-center justify-center">
+                                    <i class="fa-solid fa-clock text-purple-400 text-3xl"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-zinc-900 rounded-3xl p-6 card-hover">
+                            <div class="flex justify-between">
+                                <div>
+                                    <p class="text-zinc-400 text-sm">Operational</p>
+                                    <p class="text-4xl font-semibold mt-2 text-emerald-400" id="stat-operational">19</p>
+                                </div>
+                                <div class="w-12 h-12 bg-emerald-500/10 rounded-2xl flex items-center justify-center">
+                                    <i class="fa-solid fa-circle-check text-emerald-400 text-3xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Assets -->
+                    <div class="mt-10">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-lg font-semibold">Recent Assets</h2>
+                            <button onclick="navigateTo('assets')"
+                                class="text-blue-400 hover:text-blue-300 text-sm flex items-center gap-1">
+                                View all <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="recent-assets"></div>
+                    </div>
+                </div>
+
+                <!-- Assets Content -->
+                <div id="assets-content" class="hidden">
+                    <div class="flex items-center justify-between mb-8">
+                        <div class="relative w-96">
+                            <input id="asset-search" onkeyup="filterAssets()" type="text" placeholder="Search assets..."
+                                class="w-full bg-zinc-900 border border-zinc-700 rounded-2xl py-3 px-5 pl-12 focus:outline-none focus:border-blue-500">
+                            <i class="fa-solid fa-magnifying-glass absolute left-5 top-3.5 text-zinc-500"></i>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <select id="asset-filter" onchange="filterAssets()"
+                                class="bg-zinc-900 border border-zinc-700 rounded-2xl px-4 py-3 text-sm focus:outline-none">
+                                <option value="">All Statuses</option>
+                                <option value="Operational">Operational</option>
+                                <option value="Issue Reported">Issue Reported</option>
+                                <option value="Out of Service">Out of Service</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="assets-grid"></div>
+                </div>
+
+                <!-- Issues Content -->
+                <div id="issues-content" class="hidden">
+                    <div class="flex items-center justify-between mb-8">
+                        <h2 class="text-xl font-semibold">All Issues</h2>
+                        <div class="flex gap-3">
+                            <select id="issue-filter" onchange="filterIssues()"
+                                class="bg-zinc-900 border border-zinc-700 rounded-2xl px-5 py-3 text-sm">
+                                <option value="">All Issues</option>
+                                <option value="Reported">Reported</option>
+                                <option value="Assigned">Assigned</option>
+                                <option value="Resolved">Resolved</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="bg-zinc-900 rounded-3xl overflow-hidden" id="issues-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Asset Detail Modal -->
+    <div id="asset-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+        <div class="bg-zinc-900 w-full max-w-3xl mx-4 rounded-3xl max-h-[90vh] overflow-hidden">
+            <div class="p-8 border-b border-zinc-800 flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-semibold" id="modal-asset-name"></h2>
+                    <p class="text-zinc-400 text-sm" id="modal-asset-code"></p>
+                </div>
+                <button onclick="closeModal()" class="text-zinc-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-3xl"></i>
+                </button>
+            </div>
+
+            <div class="p-8 overflow-auto" style="max-height: calc(90vh - 140px)">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Left Column -->
+                    <div>
+                        <div class="qr-container mb-8" id="qr-container">
+                            <!-- QR will be generated here -->
+                        </div>
+
+                        <div class="space-y-6">
+                            <div>
+                                <p class="text-xs uppercase tracking-widest text-zinc-500 mb-2">Details</p>
+                                <div class="bg-zinc-950 rounded-2xl p-5 space-y-4" id="asset-details"></div>
+                            </div>
+
+                            <!-- Report Issue -->
+                            <div>
+                                <p class="text-xs uppercase tracking-widest text-zinc-500 mb-3">Report New Issue</p>
+                                <textarea id="issue-description" rows="3"
+                                    class="w-full bg-zinc-950 border border-zinc-700 rounded-2xl p-5 focus:outline-none focus:border-blue-500"
+                                    placeholder="Describe the issue..."></textarea>
+                                <button onclick="reportIssue()"
+                                    class="mt-4 w-full bg-rose-600 hover:bg-rose-700 py-3.5 rounded-2xl text-sm font-medium">
+                                    Submit Issue Report
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div>
+                        <p class="text-xs uppercase tracking-widest text-zinc-500 mb-3">Maintenance History</p>
+                        <div id="history-timeline" class="space-y-6 max-h-96 overflow-auto pr-4"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-zinc-800 p-6 flex justify-end gap-4">
+                <button onclick="closeModal()"
+                    class="px-8 py-3 text-zinc-400 hover:text-white font-medium">Close</button>
+                <button onclick="markAsResolved()"
+                    class="px-8 py-3 bg-emerald-600 hover:bg-emerald-700 rounded-2xl font-medium">Mark Resolved</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Asset Modal -->
+    <div id="new-asset-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+        <div class="bg-zinc-900 w-full max-w-lg mx-4 rounded-3xl">
+            <div class="p-8">
+                <h3 class="text-xl font-semibold mb-6">Register New Asset</h3>
+
+                <div class="space-y-5">
+                    <div>
+                        <label class="block text-xs text-zinc-400 mb-1.5">Asset Name</label>
+                        <input id="new-asset-name" type="text"
+                            class="w-full bg-zinc-950 border border-zinc-700 rounded-2xl px-5 py-4 focus:outline-none focus:border-blue-500"
+                            placeholder="Projector Hall A">
+                    </div>
+                    <div class="grid grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1.5">Category</label>
+                            <select id="new-asset-category"
+                                class="w-full bg-zinc-950 border border-zinc-700 rounded-2xl px-5 py-4 focus:outline-none">
+                                <option value="Electronics">Electronics</option>
+                                <option value="Furniture">Furniture</option>
+                                <option value="HVAC">HVAC</option>
+                                <option value="Lab Equipment">Lab Equipment</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1.5">Location</label>
+                            <input id="new-asset-location" type="text"
+                                class="w-full bg-zinc-950 border border-zinc-700 rounded-2xl px-5 py-4 focus:outline-none"
+                                placeholder="Room 301">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-zinc-800 p-6 flex gap-4">
+                <button onclick="hideNewAssetModal()" class="flex-1 py-4 text-zinc-400 font-medium">Cancel</button>
+                <button onclick="createNewAsset()"
+                    class="flex-1 py-4 bg-blue-600 hover:bg-blue-700 rounded-2xl font-medium">Create Asset</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="./assets/js/app.js"></script>
+</body>
+
+</html>
